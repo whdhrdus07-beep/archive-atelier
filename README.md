@@ -24,6 +24,7 @@
   - 방문자 동기화 `G_PREFIXES`·`G_LABELS`, 패밀리 마스터 동기화 `MASTER_PREFIXES`·`MASTER_LABELS`에 `["aa.", "archive-atelier"]` 추가
   - JSON 파일 백업·불러오기 → `window.aaExportJson` / `window.aaImportJson`
 - 운영자 모드: `?owner=1` · 빈 곳 5번 클릭 · `Ctrl/Cmd+Shift+P` · 🔄 동기화 PIN 성공 → `hwani_owner_mode=1` · `🔓 운영자 모드` 배지 표시, 배지 클릭으로 끄기.
+- **운영자 모드 게이트**: 운영자 모드 ON일 때만 5개 탭(핵심 정보·전체 채팅·이미지 갤러리·링크·리소스·적용 메모)과 미로(벨리) DM·딸기왕국 전체가 열립니다. 방문자 화면(운영자 모드 OFF)에는 상단 패밀리 바·`🔄 동기화`·`💬 피드백`만 보이고 본문 대신 `🔒 운영자 전용 아카이브입니다` 잠금 안내 카드가 표시됩니다. `hwaniowner` 이벤트로 잠금 카드와 아틀리에 화면이 새로고침 없이 즉시 전환됩니다.
 
 ## 폴더 구조
 
@@ -47,7 +48,7 @@ work/archive-atelier/
     ├── build_core.py          ← 핵심 정보 큐레이션(core.json)
     ├── template.html          ← 앱 템플릿(자리 표시자 2개)
     ├── inject.py              ← 공용 블록 주입 → index.html
-    └── verify.py              ← 데이터 정합성 + Playwright 검증(148 checks) & 스크린샷
+    └── verify.py              ← 데이터 정합성 + Playwright 검증(194 checks: 방문자 잠금·운영자 모드 전환 포함) & 스크린샷
 ```
 
 ## 다시 빌드하기
@@ -58,7 +59,7 @@ python3 work/archive-atelier/tools/build_data.py        # 채팅·갤러리·링
 python3 work/archive-atelier/tools/build_core.py        # 핵심 정보 JSON
 python3 work/archive-atelier/tools/inject.py            # index.html 생성
 LD_LIBRARY_PATH=/workspace/.aptwork/jslibs/usr/lib/x86_64-linux-gnu \
-  python3 work/archive-atelier/tools/verify.py          # 로컬 서버 + Playwright 148 checks
+  python3 work/archive-atelier/tools/verify.py          # 로컬 서버 + Playwright 194 checks
 ```
 
 ## 이미지 처리 메모

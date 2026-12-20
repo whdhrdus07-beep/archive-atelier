@@ -418,6 +418,21 @@ select.fld{flex:0 1 auto;max-width:100%}
   .pv-nav{top:26%}
   .minig{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
 }
+
+/* ===== 운영자 모드 게이트 — 방문자 화면에서는 패밀리 바와 잠금 안내만 ===== */
+html:not(.hwani-owner) .wrap > :not(.famwrap):not(#ownerLockCard){display:none !important}
+html.hwani-owner #ownerLockCard{display:none !important}
+.owner-lock{display:flex;justify-content:center;padding:44px 0 24px}
+.owner-lock-card{width:100%;max-width:480px;background:linear-gradient(160deg,var(--card) 0%, var(--bg-2) 100%);
+  border:1px solid var(--line);border-radius:22px;padding:30px 24px 24px;text-align:center;box-shadow:var(--shadow-lg)}
+.ol-ic{font-size:32px;line-height:1;margin-bottom:10px}
+.ol-title{margin:0 0 8px;font-size:18.5px;letter-spacing:-.2px;color:var(--text)}
+.ol-lead{margin:0 0 18px;font-size:13px;line-height:1.7;color:var(--text-2)}
+.ol-lead code,.ol-steps code{font-family:var(--mono);font-size:11.5px;padding:1px 6px;border-radius:6px;
+  background:rgba(255,255,255,.08);color:var(--accent-2)}
+.ol-steps{display:grid;gap:6px;font-size:12px;line-height:1.5;color:var(--muted);text-align:left}
+.ol-steps span{padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025)}
+@media (max-width:520px){.owner-lock{padding:24px 0 16px}.owner-lock-card{padding:24px 16px 18px;border-radius:18px}.ol-title{font-size:16.5px}}
 </style>
 <!-- HWANI_OWNER_GUARD_CSS -->
 <style>
@@ -479,6 +494,20 @@ html.hwani-owner [data-owner-only]{display:inline-flex !important}
       <a href="https://blog.naver.com/whdhrdus07" target="_blank" rel="noopener noreferrer"><span class="e">📝</span>블로그</a>
     </nav>
   </div>
+
+  <!-- 운영자 모드 OFF(방문자 화면) 안내 -->
+  <section class="owner-lock" id="ownerLockCard" aria-label="운영자 전용 안내">
+    <div class="owner-lock-card">
+      <div class="ol-ic" aria-hidden="true">🔒</div>
+      <h2 class="ol-title">🔒 운영자 전용 아카이브입니다</h2>
+      <p class="ol-lead">운영자 모드(<code>?owner=1</code> 또는 동기화 PIN 인증)를 켜면 전체 채팅·DM·이미지가 바로 열립니다.</p>
+      <div class="ol-steps">
+        <span>① 주소 뒤에 <code>?owner=1</code> 을 붙여 열기</span>
+        <span>② 오른쪽 아래 <b>🔄 동기화</b> → 🔐 운영자 PIN 인증</span>
+        <span>③ <code>Ctrl/Cmd + Shift + P</code> · 패밀리 바 라벨 5번 클릭</span>
+      </div>
+    </div>
+  </section>
 
   <header class="top">
     <div class="brand">
@@ -1430,7 +1459,18 @@ function bindGlobal(){
 }
 
 /* ───────────────────────── 시작 ───────────────────────── */
-function boot(){
+/* 운영자 모드 ON일 때만 데이터를 불러오고 그립니다. OFF(방문자)면 잠금 안내만 보여요.
+   hwaniowner 이벤트 · html.hwani-owner 클래스 변화로 새로고침 없이 바로 전환합니다. */
+var AA_BOOTED = false;
+function ownerOn(){
+  try{
+    if(document.documentElement.classList.contains('hwani-owner')) return true;
+    return localStorage.getItem('hwani_owner_mode') === '1';
+  }catch(e){ return false; }
+}
+function startApp(){
+  if(AA_BOOTED || !ownerOn()) return;
+  AA_BOOTED = true;
   bindTabs();
   initPhotoView();
   bindGlobal();
@@ -1456,6 +1496,15 @@ function boot(){
     if(root) root.innerHTML = '<div class="notice bootnote">데이터를 불러오지 못했어요: ' + esc(err.message) + '<br>python3 -m http.server 같은 로컬 서버로 열어 주세요.</div>';
     console.error(err);
   });
+}
+function boot(){
+  window.addEventListener('hwaniowner', startApp);
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(startApp, 0); });
+  else setTimeout(startApp, 0);
+  if(window.MutationObserver){
+    try{ new MutationObserver(function(){ if(ownerOn()) startApp(); }).observe(document.documentElement, { attributes:true, attributeFilter:['class'] }); }catch(e){}
+  }
+  startApp();
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
@@ -2325,14 +2374,23 @@ else boot();
     if(s === "0") return false;
     return lockOpen();
   }
+  var _lastOwner = null, _ownerRendering = false;
   function render(){
+    if(_ownerRendering) return isOwner();
+    _ownerRendering = true;
     var on = isOwner();
+    var prev = _lastOwner;
+    _lastOwner = on;
     var root = document.documentElement;
     if(on) root.classList.add("hwani-owner"); else root.classList.remove("hwani-owner");
     var els = document.querySelectorAll("[data-owner-only]");
     for(var i=0;i<els.length;i++){
       if(on){ els[i].removeAttribute("hidden"); els[i].hidden = false; }
       else { els[i].setAttribute("hidden",""); els[i].hidden = true; }
+    }
+    _ownerRendering = false;
+    if(prev !== null && prev !== on){
+      try{ window.dispatchEvent(new Event("hwaniowner")); }catch(e){}
     }
     return on;
   }
