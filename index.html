@@ -1575,6 +1575,7 @@ else boot();
 .as-gs-status{margin-top:8px;font-size:12px;color:#9aa7ba;min-height:18px;line-height:1.45}
 .as-gs-note{margin:8px 0 0;font-size:10.5px;line-height:1.5;color:#77839a;letter-spacing:-.1px}
 .as-op-h{margin:14px 0 6px;padding-top:12px;border-top:1px solid #2b3547;font-size:13px;font-weight:800;color:#eef2f7}
+html.hwani-owner #atelierSyncModal .as-owner-only{display:block !important}
 </style>
 <section class="as-gs" aria-label="방문자 클라우드 동기화">
   <div class="as-gs-h">
@@ -1592,8 +1593,10 @@ else boot();
   <div id="asGuestStatus" class="as-gs-status" role="status" aria-live="polite"></div>
   <p class="as-gs-note">※ 이름·이메일 등 개인정보는 수집하지 않으며, 랜덤 코드로 설정·메모만 저장됩니다.</p>
 </section>
-<div class="as-op-h">🔐 운영자 동기화</div>
 <!-- /ATELIER_GUEST_SYNC -->
+<!-- ATELIER_OWNER_ONLY_START -->
+<div class="as-owner-only" data-owner-only hidden>
+<div class="as-op-h">🔐 운영자 동기화</div>
     <p class="as-desc">현재 사이트(<b>archive-atelier</b>)의 아카이브 아틀리에 적용 메모·체크를 구글 시트에 저장하거나, 다른 기기에서 저장한 내용을 불러옵니다.</p>
     <div class="as-row">
       <input id="asPin" class="as-input" type="password" inputmode="numeric" placeholder="동기화 PIN 입력 (한 번만 입력)" />
@@ -1619,6 +1622,8 @@ else boot();
   <div id="asMasterStatus" class="as-status"></div>
 </div>
 <!-- /ATELIER_MASTER_SYNC -->
+</div>
+<!-- /ATELIER_OWNER_ONLY_END -->
 <style>
 .as-json{border-top:1px solid #2b3547;margin-top:16px;padding-top:14px}
 .as-json-h{font-size:13px;font-weight:800;color:#eef2f7;margin:0 0 6px}
