@@ -90,9 +90,9 @@ def data_integrity():
             if not p.exists() or p.stat().st_size == 0:
                 miss.append(str(p))
     check(len(miss) == 0, f'갤러리 이미지 {len(gallery)}장 full·thumb 파일 모두 존재 (누락 {len(miss)})')
-    check(len(gallery) == 246, f'갤러리 항목 246개 ({len(gallery)})')
+    check(len(gallery) == 247, f'갤러리 항목 247개 ({len(gallery)})')
 
-    # 2) images.json 249 항목 모두 파일 존재
+    # 2) images.json 252 항목 모두 파일 존재
     miss2 = []
     for k, v in images.items():
         if v['kind'] == 'image':
@@ -136,12 +136,19 @@ def data_integrity():
                         att_ok += 1
                     else:
                         att_bad.append(str(p))
+                elif a['kind'] == 'file':
+                    src = k.split('/')[0]
+                    p = SITE_DIR / 'assets/docs' / src / (a.get('f') or a['o'])
+                    if p.exists():
+                        att_ok += 1
+                    else:
+                        att_bad.append(str(p))
                 elif a['kind'] == 'zip':
                     if str(a.get('u', '')).startswith('https://cdn.discordapp.com/'):
                         att_ok += 1
                     else:
                         att_bad.append(a.get('o'))
-    check(total == 3728, f'채팅 파일 {len(chat_files)}개 총 메시지 3,728개 ({total})')
+    check(total == 3814, f'채팅 파일 {len(chat_files)}개 총 메시지 3,814개 ({total})')
     check(len(att_bad) == 0, f'채팅 첨부 연결 {att_ok}건 모두 정상 (문제 {len(att_bad)}) {att_bad[:3]}')
     check(used_keys == {g['k'] for g in gallery}, '갤러리 항목 = 채팅에 첨부된 이미지 키와 정확히 일치')
     # 4) meta의 채널/스레드 키 파일 존재
@@ -154,12 +161,12 @@ def data_integrity():
           '메타: 채널 13개 · 게시글(스레드) 14개')
     check(len(meta['sources']['sk']['allKeys']) == 22, f'전체 검색 대상 파일 22개 (메시지 있는 채널 8 + 스레드 14)')
     # 5) 링크·코어 검증
-    check(len(links) == 48, f'링크 48개 ({len(links)})')
+    check(len(links) == 55, f'링크 55개 ({len(links)})')
     bad_links = [l['url'] for l in links if not l['url'].startswith('http')]
     check(len(bad_links) == 0, '링크 URL 모두 http(s)')
     prompt = core['sources'][1]['blocks'][3]['text']
     check('PROFESSIONAL LIBRARY DOCUMENTATION MASTER V1.0' in prompt and 'PART별 A4 80~100페이지' in prompt, '프롬프트 원문 포함 확인')
-    check(len(core['checklist']) == 18, f'적용 메모 체크리스트 18개 ({len(core["checklist"])})')
+    check(len(core['checklist']) == 22, f'적용 메모 체크리스트 22개 ({len(core["checklist"])})')
     # 6) 외부 CDN 없음
     html = (SITE_DIR / 'index.html').read_text(encoding='utf-8')
     check('<script src="http' not in html and 'cdn.' not in html.lower(), 'index.html 외부 CDN 없음')
@@ -204,7 +211,8 @@ def visitor(pw):
     check(page.locator('#chatSide [data-ck="dm"]').count() == 0, '방문자: 미로(벨리) DM 항목 없음')
     check(page.locator('#gGrid .gtile').count() == 0, '방문자: 이미지 갤러리 렌더 없음')
     check(page.locator('#coreRoot .srchead').count() == 0, '방문자: 핵심 정보 데이터 로드 안 됨')
-    check(page.locator('.famrow').is_visible() and '아카이브 아틀리에' in page.locator('.famrow').inner_text(), '방문자: 상단 패밀리 바 표시')
+    check(page.locator('.famrow').is_visible() and '무료 허브' in page.locator('.famrow').inner_text(), '방문자: 상단 패밀리 바 표시 (운영자 전용 탭 제외)')
+    check(not page.locator('.famrow a[href="./"]').is_visible(), '방문자: 패밀리 바의 운영자 전용 탭(아카이브 아틀리에) 숨김')
     check(not page.locator('.famrow a[href*="illustration-atelier"]').is_visible(), '방문자: 운영자 전용 링크 숨김')
     check(page.locator('#atelierSyncBtn').is_visible(), '방문자: 🔄 동기화 버튼 접근 가능')
     check(page.locator('#hwaniFeedbackBtn').count() == 1 and page.locator('#hwaniFeedbackBtn').is_visible(), '방문자: 💬 피드백 버튼 접근 가능')
@@ -215,7 +223,7 @@ def visitor(pw):
     # 동기화 모달은 방문자도 열 수 있다 (PIN 인증으로 운영자 모드 켜는 길)
     page.locator('#atelierSyncBtn').click()
     page.wait_for_selector('#atelierSyncModal.open')
-    check('archive-atelier' in page.locator('#atelierSyncModal').inner_text(), '방문자: 🔄 동기화 모달 열림')
+    check('아카이브 아틀리에' in page.locator('#atelierSyncModal').inner_text(), '방문자: 🔄 동기화 모달 열림 (방문자 동기화)')
     page.locator('#asClose').click()
     page.wait_for_timeout(150)
 
@@ -244,7 +252,7 @@ def visitor(pw):
     check(page.locator('#ownerLockCard').is_visible(), '즉시 OFF: 잠금 카드 복귀')
     for t in ('core', 'chat', 'gallery', 'links', 'notes'):
         check(not page.locator('#panel-' + t).is_visible(), f'즉시 OFF: #{t} 패널 다시 숨김')
-    check(not page.locator('#hwaniOwnerBadge').is_visible(), '즉시 OFF: 배지 숨김')
+    check(page.locator('#hwaniOwnerBadge').is_visible() and '🔒' in page.locator('#hwaniOwnerBadge').inner_text(), '즉시 OFF: 배지 🔒 로 남아 있음')
     page.screenshot(path=str(OUT / 'visitor-lock-again.png'))
 
     # 다시 Ctrl+Shift+P → 즉시 ON (이미 렌더된 내용 바로 복귀)
@@ -282,8 +290,11 @@ def desktop(pw, meta):
     check(page.locator('#coreRoot .tlitem').count() == 5, f'버전 이력 5개 ({page.locator("#coreRoot .tlitem").count()})')
     check('xattr -cr' in page.locator('#coreRoot .coderow code').first.inner_text(), 'xattr -cr 코드 블록')
     check(page.locator('#coreRoot .promptbox pre').inner_text().startswith('PROFESSIONAL LIBRARY DOCUMENTATION MASTER V1.0'), 'PROFESSIONAL LIBRARY 프롬프트 원문')
-    check(page.locator('#coreRoot .vrow').count() == 11, f'DM 공유 유튜브 10선 + 앱 1 ({page.locator("#coreRoot .vrow").count()})')
+    check(page.locator('#coreRoot .vrow').count() == 16, f'DM 공유 유튜브 15선 + 앱 1 ({page.locator("#coreRoot .vrow").count()})')
     check(page.locator('#coreRoot .mtile').count() >= 20, f'핵심 정보 미니 갤러리 썸네일 {page.locator("#coreRoot .mtile").count()}개')
+    core_txt = page.locator('#coreRoot').inner_text()
+    check('SPATIAL_EXPANSION_MASTER_V1' in core_txt and '3D_2D_SPACE_BLUEPRINT_MASTER' in core_txt, '12-27 새 프롬프트 파일 블록 노출')
+    check('프리미어 무음제거 플러그인' in core_txt and '제페토 축전에 나왔었다' in core_txt, '12-27 새 소식(플러그인·축전 출연) 블록 노출')
 
     # 핵심 정보 이미지 전부 로드 확인 (테스트에서 eager로 바꿔 로드)
     page.evaluate("document.querySelectorAll('#coreRoot img').forEach(function(i){ i.loading='eager'; })")
@@ -313,6 +324,8 @@ def desktop(pw, meta):
     page.wait_for_timeout(250)
     page.screenshot(path=str(OUT / 'desktop-summary.png'))
     print('saved desktop-summary.png')
+    page.screenshot(path=str(OUT / 'update-2026-12-27-summary.png'))
+    print('saved update-2026-12-27-summary.png')
     # DM 프롬프트 블록 스크린샷
     page.locator('#coreRoot .promptbox').scroll_into_view_if_needed()
     page.wait_for_timeout(300)
@@ -462,9 +475,30 @@ def desktop(pw, meta):
     # DM
     page.fill('#chatQ', '')
     page.locator('#chatSide [data-ck="dm"]').click()
-    page.wait_for_function("document.getElementById('chatMeta').textContent.indexOf('미로(벨리) DM') >= 0 && document.getElementById('chatMeta').textContent.indexOf('576') >= 0", timeout=8000)
+    page.wait_for_function("document.getElementById('chatMeta').textContent.indexOf('미로(벨리) DM') >= 0 && document.getElementById('chatMeta').textContent.indexOf('662') >= 0", timeout=8000)
     page.wait_for_timeout(200)
-    check(page.locator('#chatList .msg').count() == 50, '미로(벨리) DM 선택 · 576개 중 50개')
+    check(page.locator('#chatList .msg').count() == 50, '미로(벨리) DM 선택 · 662개 중 50개')
+    # ── 2026-12-27 증분 확인 — 새 메시지·zip 첨부·새 이미지 ──
+    hide_toast(page)
+    scroll_to_panel(page, '#panel-chat')
+    page.screenshot(path=str(OUT / 'update-2026-12-27-chat.png'))
+    print('saved update-2026-12-27-chat.png')
+    page.evaluate("window.scrollTo(0, 0)")
+    page.fill('#chatQ', '에이전트')
+    page.wait_for_function("document.querySelectorAll('#chatList .msg').length >= 1 && document.querySelectorAll('#chatList .msg').length < 30", timeout=8000)
+    page.wait_for_timeout(200)
+    check('에이전트' in page.locator('#chatList').inner_text(), 'DM 12-27 새 메시지 — "거의 에이전트구나" 노출')
+    page.fill('#chatQ', '2D3D')
+    page.wait_for_function("document.querySelectorAll('#chatList .msg').length >= 1 && document.querySelectorAll('#chatList .msg').length < 30", timeout=8000)
+    page.wait_for_timeout(200)
+    zip_hrefs = page.evaluate("Array.from(document.querySelectorAll('#chatList .atts a[download]')).map(function(a){ return a.getAttribute('href'); })")
+    check(any(h and h.startswith('assets/docs/dm/') and h.endswith('.zip') for h in zip_hrefs) and '2D3D-1.zip' in page.locator('#chatList').inner_text(), f'DM 12-27 zip 첨부 → 로컬 내려받기 링크 ({zip_hrefs[:2]})')
+    page.fill('#chatQ', '뱅쇼')
+    page.wait_for_function("document.querySelectorAll('#chatList .msg').length >= 1 && document.querySelectorAll('#chatList .msg').length < 30", timeout=8000)
+    page.wait_for_timeout(200)
+    check(page.locator('#chatList .rep').count() >= 1, 'DM 12-27 답장 인용(뱅쇼) 노출')
+    page.fill('#chatQ', '')
+    page.wait_for_timeout(300)
     page.fill('#chatQ', 'PROFESSIONAL LIBRARY')
     page.wait_for_function("document.querySelectorAll('#chatList .msg').length >= 1 && document.querySelectorAll('#chatList .msg').length < 10", timeout=8000)
     page.wait_for_timeout(200)
@@ -486,13 +520,13 @@ def desktop(pw, meta):
     page.wait_for_selector('#gGrid .gtile')
     page.wait_for_timeout(400)
     check(page.locator('#gGrid .gtile').count() == 60, f'갤러리 첫 배치 60장 ({page.locator("#gGrid .gtile").count()})')
-    check('246' in page.locator('#gMeta').inner_text(), '갤러리 전체 246장 표시')
+    check('247' in page.locator('#gMeta').inner_text(), '갤러리 전체 247장 표시')
     page.wait_for_function("(function(){ var i=document.querySelector('#gGrid .gtile img'); return i && i.complete && i.naturalWidth > 0; })()", timeout=6000)
     check(True, '갤러리 첫 썸네일 naturalWidth > 0')
     no_h_overflow(page, '데스크톱 갤러리')
     page.locator('#gSrcChips [data-gsrc="dm"]').click()
     page.wait_for_timeout(350)
-    check(page.locator('#gGrid .gtile').count() == 22, f'갤러리 DM 필터 → 22장 ({page.locator("#gGrid .gtile").count()})')
+    check(page.locator('#gGrid .gtile').count() == 23, f'갤러리 DM 필터 → 23장 ({page.locator("#gGrid .gtile").count()})')
     page.locator('#gSrcChips [data-gsrc="sk"]').click()
     page.wait_for_timeout(350)
     check(page.locator('#gGrid .gtile').count() == 60 and '224' in page.locator('#gMeta').inner_text(), '갤러리 딸기왕국 필터 → 224장')
@@ -534,12 +568,14 @@ def desktop(pw, meta):
     # ── 링크·리소스 ──
     page.locator('.tab[data-tab="links"]').click()
     page.wait_for_timeout(250)
-    check(page.locator('#lList .lcard').count() == 48, f'링크·리소스 48개 ({page.locator("#lList .lcard").count()})')
+    check(page.locator('#lList .lcard').count() == 55, f'링크·리소스 55개 ({page.locator("#lList .lcard").count()})')
+    ltxt = page.locator('#lList').inner_text()
+    check('litt.ly/designer_keyyy' in ltxt and '1lcPkEOc1YZMliipNANItN2NabFVZiv68' in ltxt and '스카이다이브' in ltxt, '12-27 새 링크(리틀리·드라이브·스카이다이브) 노출')
     check(page.locator('#lChips .chip').count() == 10, f'링크 카테고리 칩 10개 (전체 + 9) ({page.locator("#lChips .chip").count()})')
     no_h_overflow(page, '데스크톱 링크')
     page.locator('#lChips [data-lcat="youtube"]').click()
     page.wait_for_timeout(200)
-    check(page.locator('#lList .lcard').count() == 19 and '19' in page.locator('#lCount').inner_text(), f'유튜브 카테고리 19개 ({page.locator("#lList .lcard").count()})')
+    check(page.locator('#lList .lcard').count() == 24 and '24' in page.locator('#lCount').inner_text(), f'유튜브 카테고리 24개 ({page.locator("#lList .lcard").count()})')
     page.locator('#lChips [data-lcat="all"]').click()
     page.wait_for_timeout(150)
     page.fill('#lQ', 'notion')
@@ -558,12 +594,12 @@ def desktop(pw, meta):
     # ── 적용 메모 ──
     page.locator('.tab[data-tab="notes"]').click()
     page.wait_for_timeout(250)
-    check(page.locator('#noteGroups .nitem').count() == 18, f'적용 메모 체크리스트 18개 ({page.locator("#noteGroups .nitem").count()})')
-    check(page.locator('#nProgText').inner_text().startswith('0 / 18'), f'진행률 초기 0 / 18 ({page.locator("#nProgText").inner_text()})')
+    check(page.locator('#noteGroups .nitem').count() == 22, f'적용 메모 체크리스트 22개 ({page.locator("#noteGroups .nitem").count()})')
+    check(page.locator('#nProgText').inner_text().startswith('0 / 22'), f'진행률 초기 0 / 22 ({page.locator("#nProgText").inner_text()})')
     no_h_overflow(page, '데스크톱 적용 메모')
     page.locator('#noteGroups [data-check]').first.check()
     page.wait_for_timeout(200)
-    check(page.locator('#nProgText').inner_text().startswith('1 / 18'), '체크 → 진행률 1 / 18')
+    check(page.locator('#nProgText').inner_text().startswith('1 / 22'), '체크 → 진행률 1 / 22')
     ck = json.loads(page.evaluate("localStorage.getItem('aa.checks.v1')") or '{}')
     check(bool(ck.get('sk-manual')), 'localStorage aa.checks.v1 저장')
     first_note = page.locator('#noteGroups [data-note]').first
@@ -574,7 +610,7 @@ def desktop(pw, meta):
     page.fill('#customLabel', '유니티 아틀리에에 릴툰 카드 추가')
     page.locator('#addCustomBtn').click()
     page.wait_for_timeout(250)
-    check(page.locator('#noteGroups .nitem').count() == 19, '커스텀 항목 추가 → 19개')
+    check(page.locator('#noteGroups .nitem').count() == 23, '커스텀 항목 추가 → 23개')
     nt = json.loads(page.evaluate("localStorage.getItem('aa.notes.v1')") or '{}')
     check(len(nt.get('custom', [])) == 1 and nt['custom'][0]['label'].startswith('유니티 아틀리에에'), '커스텀 항목 aa.notes.v1 저장')
     page.fill('#freeMemo', '자유 메모 테스트')
@@ -595,7 +631,7 @@ def desktop(pw, meta):
     page.wait_for_selector('#coreRoot .srchead')
     page.locator('.tab[data-tab="notes"]').click()
     page.wait_for_timeout(350)
-    check(page.locator('#nProgText').inner_text().startswith('1 / 19'), f'새로고침 후 적용 메모 유지 ({page.locator("#nProgText").inner_text()})')
+    check(page.locator('#nProgText').inner_text().startswith('1 / 23'), f'새로고침 후 적용 메모 유지 ({page.locator("#nProgText").inner_text()})')
     check(page.locator('#noteGroups [data-check]').first.is_checked(), '새로고침 후 체크 유지')
     check(page.locator('#noteGroups [data-note]').first.input_value() == '사용설명서 먼저 보기', '새로고침 후 메모 유지')
     check(page.locator('#freeMemo').input_value() == '자유 메모 테스트', '새로고침 후 자유 메모 유지')
@@ -638,7 +674,7 @@ def desktop(pw, meta):
     print('saved owner-open.png')
     page.locator('#hwaniOwnerBadge').click()
     page.wait_for_timeout(250)
-    check(not page.locator('#hwaniOwnerBadge').is_visible() and page.evaluate("localStorage.getItem('hwani_owner_mode')") == '0', '배지 클릭 → 운영자 모드 꺼짐')
+    check(page.locator('#hwaniOwnerBadge').is_visible() and '🔒' in page.locator('#hwaniOwnerBadge').inner_text() and page.evaluate("localStorage.getItem('hwani_owner_mode')") == '0', '배지 클릭 → 운영자 모드 꺼짐 (🔒 배지)')
     check(page.locator('#ownerLockCard').is_visible() and not page.locator('#panel-core').is_visible(), '배지 클릭 → 즉시 잠금 카드 (새로고침 없이)')
     page.goto(URL, wait_until='networkidle')
     page.wait_for_timeout(250)
@@ -680,7 +716,7 @@ def mobile(pw, meta):
     page.select_option('#chatSelMobile', value='dm')
     page.wait_for_function("document.getElementById('chatMeta').textContent.indexOf('미로(벨리) DM') >= 0", timeout=8000)
     page.wait_for_timeout(300)
-    check('576' in page.locator('#chatMeta').inner_text(), '모바일 채널 선택 DM → 576개')
+    check('662' in page.locator('#chatMeta').inner_text(), '모바일 채널 선택 DM → 662개')
     page.fill('#chatQ', 'PROFESSIONAL')
     page.wait_for_function("document.querySelectorAll('#chatList .msg').length >= 1 && document.querySelectorAll('#chatList .msg').length < 10", timeout=8000)
     page.wait_for_timeout(250)
@@ -711,16 +747,16 @@ def mobile(pw, meta):
 
     page.locator('.tab[data-tab="links"]').click()
     page.wait_for_timeout(300)
-    check(page.locator('#lList .lcard').count() == 48, '모바일 링크 48개')
+    check(page.locator('#lList .lcard').count() == 55, '모바일 링크 55개')
     no_h_overflow(page, '모바일 링크')
 
     page.locator('.tab[data-tab="notes"]').click()
     page.wait_for_timeout(300)
-    check(page.locator('#noteGroups .nitem').count() == 18, '모바일 적용 메모 18개')
+    check(page.locator('#noteGroups .nitem').count() == 22, '모바일 적용 메모 22개')
     no_h_overflow(page, '모바일 적용 메모')
     page.locator('#noteGroups [data-check]').first.check()
     page.wait_for_timeout(200)
-    check(page.locator('#nProgText').inner_text().startswith('1 / 18'), '모바일 체크 저장')
+    check(page.locator('#nProgText').inner_text().startswith('1 / 22'), '모바일 체크 저장')
     hide_toast(page)
     scroll_to_panel(page, '#panel-notes')
     page.screenshot(path=str(OUT / 'mobile-notes.png'))

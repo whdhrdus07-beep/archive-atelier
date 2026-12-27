@@ -6,6 +6,7 @@ work/discord-archive/{strawberry-kingdom,dm-belli}/archive.json + data/images.js
 """
 import json
 import re
+import unicodedata
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
@@ -18,7 +19,7 @@ CHAT.mkdir(parents=True, exist_ok=True)
 IMAGES = json.loads((OUT / 'images.json').read_text(encoding='utf-8'))
 SK = json.loads((ARC / 'strawberry-kingdom/archive.json').read_text(encoding='utf-8'))
 DM = json.loads((ARC / 'dm-belli/archive.json').read_text(encoding='utf-8'))
-BUILT = '2026-12-20'
+BUILT = '2026-12-27'
 
 # ── 링크 정리 ────────────────────────────────────────────────
 SKIP_DOMAINS = {
@@ -135,6 +136,7 @@ def embed_title(embeds):
     parts = [x.strip() for x in str(embeds[0]).split('\n') if x.strip()]
     if not parts:
         return ''
+    parts = [unicodedata.normalize('NFC', x) for x in parts]
     head = parts[0]
     if head.endswith(' on Notion') and len(parts) >= 2:
         return parts[1]
@@ -168,7 +170,7 @@ def build_msgs(raw_msgs, src, chan_name, chan_key, yt_embeds, is_dm=False):
                 atts.append({'k': None, 'kind': 'zip' if ext == '.zip' else 'file', 'o': a.get('original', ''),
                              'u': a.get('url', ''), 'w': 0, 'h': 0})
         # 임베드: 링크 제목을 링크에 붙이기 위해
-        emb = [str(e) for e in (m.get('embeds') or [])]
+        emb = [unicodedata.normalize('NFC', str(e)) for e in (m.get('embeds') or [])]
         yt_titles = []
         nonyt_title = ''
         for e in emb:
@@ -341,8 +343,10 @@ def main():
         'id': 'dm', 'emoji': '💬', 'name': '미로(벨리) DM',
         'desc': '벨리(ru0208 · 대화 속 호칭 미로)와의 디스코드 개인 대화',
         'partner': dm_info.get('partner'), 'owner': dm_info.get('owner'),
-        'messages': len(msgs), 'channels': 1, 'threads': 0, 'attachments': 22, 'images': 22,
-        'period': '2026-12-01 ~ 2026-12-17',
+        'messages': len(msgs), 'channels': 1, 'threads': 0,
+        'attachments': DM['coverage'].get('attachments'),
+        'images': sum(1 for k, v in IMAGES.items() if k.startswith('dm/') and v.get('kind') == 'image'),
+        'period': DM['coverage'].get('first_time_kst', '')[:10] + ' ~ ' + DM['coverage'].get('last_time_kst', '')[:10],
         'allKeys': ['dm'],
         'sections': [{'id': 'dm', 'label': '개인 메시지', 'items': [
             {'key': 'dm', 'name': '미로(벨리) DM', 'type': 'DM', 'category': None,

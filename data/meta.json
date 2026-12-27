@@ -1,5 +1,5 @@
 {
- "built": "2026-12-20",
+ "built": "2026-12-27",
  "title": "🗄️ 아카이브 아틀리에",
  "subtitle": "딸기나라 딸기왕국 · 미로(벨리) DM 디스코드 아카이브",
  "cats": {
@@ -401,12 +401,12 @@
     "display_name": "화니",
     "username": "zepetor"
    },
-   "messages": 576,
+   "messages": 662,
    "channels": 1,
    "threads": 0,
-   "attachments": 22,
-   "images": 22,
-   "period": "2026-12-01 ~ 2026-12-17",
+   "attachments": 25,
+   "images": 23,
+   "period": "2026-12-01 ~ 2026-12-27",
    "allKeys": [
     "dm"
    ],
@@ -420,9 +420,9 @@
        "name": "미로(벨리) DM",
        "type": "DM",
        "category": null,
-       "count": 576,
+       "count": 662,
        "first": "2026-12-01 03:12",
-       "last": "2026-12-17 21:18"
+       "last": "2026-12-27 15:50"
       }
      ]
     }
@@ -430,9 +430,9 @@
   }
  },
  "totals": {
-  "messages": 3728,
-  "images": 246,
-  "links": 48,
+  "messages": 3814,
+  "images": 247,
+  "links": 55,
   "chatFiles": 28
  }
 }
