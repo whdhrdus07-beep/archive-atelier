@@ -148,7 +148,7 @@ def data_integrity():
                         att_ok += 1
                     else:
                         att_bad.append(a.get('o'))
-    check(total == 3814, f'채팅 파일 {len(chat_files)}개 총 메시지 3,814개 ({total})')
+    check(total == 3833, f'채팅 파일 {len(chat_files)}개 총 메시지 3,833개 ({total})')
     check(len(att_bad) == 0, f'채팅 첨부 연결 {att_ok}건 모두 정상 (문제 {len(att_bad)}) {att_bad[:3]}')
     check(used_keys == {g['k'] for g in gallery}, '갤러리 항목 = 채팅에 첨부된 이미지 키와 정확히 일치')
     # 4) meta의 채널/스레드 키 파일 존재
@@ -475,9 +475,9 @@ def desktop(pw, meta):
     # DM
     page.fill('#chatQ', '')
     page.locator('#chatSide [data-ck="dm"]').click()
-    page.wait_for_function("document.getElementById('chatMeta').textContent.indexOf('미로(벨리) DM') >= 0 && document.getElementById('chatMeta').textContent.indexOf('662') >= 0", timeout=8000)
+    page.wait_for_function("document.getElementById('chatMeta').textContent.indexOf('미로(벨리) DM') >= 0 && document.getElementById('chatMeta').textContent.indexOf('681') >= 0", timeout=8000)
     page.wait_for_timeout(200)
-    check(page.locator('#chatList .msg').count() == 50, '미로(벨리) DM 선택 · 662개 중 50개')
+    check(page.locator('#chatList .msg').count() == 50, '미로(벨리) DM 선택 · 681개 중 50개')
     # ── 2026-12-27 증분 확인 — 새 메시지·zip 첨부·새 이미지 ──
     hide_toast(page)
     scroll_to_panel(page, '#panel-chat')
@@ -716,7 +716,7 @@ def mobile(pw, meta):
     page.select_option('#chatSelMobile', value='dm')
     page.wait_for_function("document.getElementById('chatMeta').textContent.indexOf('미로(벨리) DM') >= 0", timeout=8000)
     page.wait_for_timeout(300)
-    check('662' in page.locator('#chatMeta').inner_text(), '모바일 채널 선택 DM → 662개')
+    check('681' in page.locator('#chatMeta').inner_text(), '모바일 채널 선택 DM → 681개')
     page.fill('#chatQ', 'PROFESSIONAL')
     page.wait_for_function("document.querySelectorAll('#chatList .msg').length >= 1 && document.querySelectorAll('#chatList .msg').length < 10", timeout=8000)
     page.wait_for_timeout(250)

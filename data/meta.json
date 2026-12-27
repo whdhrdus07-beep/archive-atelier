@@ -401,7 +401,7 @@
     "display_name": "화니",
     "username": "zepetor"
    },
-   "messages": 662,
+   "messages": 681,
    "channels": 1,
    "threads": 0,
    "attachments": 25,
@@ -420,9 +420,9 @@
        "name": "미로(벨리) DM",
        "type": "DM",
        "category": null,
-       "count": 662,
+       "count": 681,
        "first": "2026-12-01 03:12",
-       "last": "2026-12-27 15:50"
+       "last": "2026-12-27 15:59"
       }
      ]
     }
@@ -430,7 +430,7 @@
   }
  },
  "totals": {
-  "messages": 3814,
+  "messages": 3833,
   "images": 247,
   "links": 55,
   "chatFiles": 28
