@@ -2,3 +2,11 @@
 Thumbs.db
 *.tmp
 tools/__pycache__/
+
+# 2026-12-29 보안 전환: DM(개인 대화) 데이터·첨부는 공개 저장소에서 제외
+# → atelier-sync private_data(key=archive_dm / archive_docs) PIN 인증 후에만 내려와요
+data/chat/dm.json
+assets/full/dm/
+assets/thumb/dm/
+assets/docs/dm/
+assets/docs/sk/

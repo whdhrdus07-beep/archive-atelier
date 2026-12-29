@@ -1,7 +1,7 @@
 {
  "built": "2026-12-27",
  "title": "🗄️ 아카이브 아틀리에",
- "subtitle": "딸기나라 딸기왕국 · 미로(벨리) DM 디스코드 아카이브",
+ "subtitle": "딸기나라 딸기왕국 디스코드 아카이브",
  "cats": {
   "youtube": {
    "label": "유튜브",
@@ -382,57 +382,12 @@
      ]
     }
    ]
-  },
-  "dm": {
-   "id": "dm",
-   "emoji": "💬",
-   "name": "미로(벨리) DM",
-   "desc": "벨리(ru0208 · 대화 속 호칭 미로)와의 디스코드 개인 대화",
-   "partner": {
-    "display_name": "벨리",
-    "username": "ru0208",
-    "called_in_chat": "미로",
-    "profile_note": "DM 목록 최상단(최근 개인채팅)의 여자 프로필. 화니가 대화 중 '미로'라고 부름(2026-12-01 04:21 '안녕 미로!', 2026-12-17 19:34 '고마워 미로').",
-    "account_age_at_archive": "브리슬콘. 8년, 4개월",
-    "member_since": "2018-08-09",
-    "mutual_servers_shown": "같이 있는 서버 1개"
-   },
-   "owner": {
-    "display_name": "화니",
-    "username": "zepetor"
-   },
-   "messages": 681,
-   "channels": 1,
-   "threads": 0,
-   "attachments": 25,
-   "images": 23,
-   "period": "2026-12-01 ~ 2026-12-27",
-   "allKeys": [
-    "dm"
-   ],
-   "sections": [
-    {
-     "id": "dm",
-     "label": "개인 메시지",
-     "items": [
-      {
-       "key": "dm",
-       "name": "미로(벨리) DM",
-       "type": "DM",
-       "category": null,
-       "count": 681,
-       "first": "2026-12-01 03:12",
-       "last": "2026-12-27 15:59"
-      }
-     ]
-    }
-   ]
   }
  },
  "totals": {
-  "messages": 3833,
-  "images": 247,
-  "links": 55,
-  "chatFiles": 28
+  "messages": 3152,
+  "images": 224,
+  "links": 37,
+  "chatFiles": 27
  }
 }
